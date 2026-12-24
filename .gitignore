@@ -1,10 +1,16 @@
 node_modules/
 dist/
-# Real family photos stay local unless you decide otherwise (privacy).
-# Placeholder avatars (placeholder_*.png) are still committed.
+# Family portraits: only the cropped 256px circles are published (approved by the user, 2026-12-24).
+# Anything else dropped in this folder (e.g. uncropped originals) stays local.
 public/assets/family/*
 !public/assets/family/placeholder_*
 !public/assets/family/.gitkeep
+!public/assets/family/tata.png
+!public/assets/family/mama.png
+!public/assets/family/oskar.png
+!public/assets/family/viktor.png
+!public/assets/family/robin.png
+!public/assets/family/darinka.png
 
 # Reference photo of the commercial board game (someone else's copyrighted picture): keep local only
 Z_pohadky_do_pohadky.jpg

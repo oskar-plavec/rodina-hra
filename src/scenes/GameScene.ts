@@ -34,6 +34,8 @@ export class GameScene extends Phaser.Scene {
   private quitArmed = false;
 
   private chipGfx!: Phaser.GameObjects.Graphics;
+  private chipOverlay!: Phaser.GameObjects.Graphics;
+  private dieIdle?: Phaser.Tweens.Tween;
   private chipTexts: Phaser.GameObjects.Text[] = [];
   private message!: Phaser.GameObjects.Text;
   private hint!: Phaser.GameObjects.Text;
@@ -232,6 +234,7 @@ export class GameScene extends Phaser.Scene {
     bar.fillStyle(0x0d1822, 0.92).fillRect(0, 0, 1920, 88);
     bar.fillStyle(0x0d1822, 0.92).fillRect(0, 1008, 1920, 72);
     this.chipGfx = this.add.graphics().setDepth(31);
+    this.chipOverlay = this.add.graphics().setDepth(34);
     const n = players.length;
     const w = Math.min(230, Math.floor(1860 / n));
     players.forEach((p, i) => {
@@ -240,6 +243,10 @@ export class GameScene extends Phaser.Scene {
         .setOrigin(0, 0.5)
         .setDepth(32);
       this.chipTexts.push(t);
+      const key = `portrait-${p.id}`;
+      if (p.portrait && this.textures.exists(key)) {
+        this.add.image(x + 22, 44, key).setDisplaySize(40, 40).setDepth(33); // photo instead of the plain colour dot
+      }
     });
     this.message = addText(this, 40, 1044, "", { fontSize: "40px", color: "#ffe9a8", fontStyle: "bold", wordWrap: { width: 1250 } })
       .setOrigin(0, 0.5)
@@ -275,6 +282,7 @@ export class GameScene extends Phaser.Scene {
     const n = players.length;
     const w = Math.min(230, Math.floor(1860 / n));
     this.chipGfx.clear();
+    this.chipOverlay.clear();
     players.forEach((p, i) => {
       const x = 30 + i * w;
       const active = i === this.state.current;
@@ -284,11 +292,13 @@ export class GameScene extends Phaser.Scene {
         this.chipGfx.lineStyle(5, 0xffffff, 1).strokeRoundedRect(x - 8, 8, w - 8, 72, 18);
       }
       this.chipGfx.fillStyle(col, 1).fillCircle(x + 22, 44, 20);
-      this.chipGfx.lineStyle(3, 0xffffff, 1).strokeCircle(x + 22, 44, 20);
+      this.chipOverlay.lineStyle(4, col, 1).strokeCircle(x + 22, 44, 21);
+      if (!active) this.chipOverlay.fillStyle(0x0d1822, 0.35).fillCircle(x + 22, 44, 20);
       this.chipTexts[i].setAlpha(active ? 1 : 0.65);
       if (p.skipNext) {
         // pause bars on the colour dot: this player misses their next turn
-        this.chipGfx.fillStyle(0xffffff, 1).fillRect(x + 14, 35, 6, 18).fillRect(x + 25, 35, 6, 18);
+        this.chipOverlay.fillStyle(0x000000, 0.45).fillCircle(x + 22, 44, 20);
+        this.chipOverlay.fillStyle(0xffffff, 1).fillRect(x + 14, 35, 6, 18).fillRect(x + 25, 35, 6, 18);
       }
       this.chipTexts[i].setText(p.name);
     });
@@ -345,6 +355,9 @@ export class GameScene extends Phaser.Scene {
     this.refreshChips();
     this.setActivePawn(this.state.current);
     this.hint.setText(isTouch ? S.rollHintTouch : S.rollHint);
+    this.dieIdle?.stop();
+    this.dieBox.setScale(1);
+    this.dieIdle = this.tweens.add({ targets: this.dieBox, scale: 1.08, duration: 600, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
     if (initial) this.say(`${S.turn(p.name)}   ·   ${S.detourHint}`);
   }
 
@@ -401,6 +414,8 @@ export class GameScene extends Phaser.Scene {
     const forced = import.meta.env.DEV ? (window as unknown as { __nextRoll?: number }).__nextRoll : undefined; // dev-only test hook
     const roll = forced ?? rollDie();
     this.hint.setText("");
+    this.dieIdle?.stop();
+    this.dieBox.setScale(1);
     this.say(S.turn(player.name));
 
     await this.rollDiceAnimation(roll);
@@ -417,6 +432,7 @@ export class GameScene extends Phaser.Scene {
 
     const result = this.state.resolve();
     Sfx.land();
+    if (result.skipped) Sfx.wait();
     const untriggered = result.tile.type === "detour" && result.final === result.landed; // conditional detour that did not fire
     if (result.tile.text && !untriggered) {
       this.say(`${player.name}: ${result.tile.text}`);

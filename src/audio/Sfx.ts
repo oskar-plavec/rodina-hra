@@ -50,6 +50,10 @@ class SfxPlayer {
   detour() {
     this.tone(300, 0.35, "sawtooth", 0.07, 0, 900);
   }
+  /** Sad little "bwomp": you miss a turn. */
+  wait() {
+    this.tone(330, 0.5, "triangle", 0.1, 0, 180);
+  }
   win() {
     [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.28, "triangle", 0.14, i * 0.14));
     this.tone(1047, 0.7, "triangle", 0.12, 0.6);
