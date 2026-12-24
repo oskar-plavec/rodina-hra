@@ -1,0 +1,22 @@
+// All player-facing Czech text lives here.
+export const S = {
+  title: "RODINNÁ HRA",
+  subtitle: "Inspirováno hrou Z pohádky do pohádky",
+  whoPlays: "Kdo hraje?",
+  start: "ZAČÍT HRU",
+  needTwo: "Vyber alespoň 2 hráče",
+  hintMenu: "Šipky = pohyb   ·   OK = vybrat / zrušit   ·   M = zvuk   ·   F = celá obrazovka",
+  rollHint: "OK = hoď kostkou",
+  hintGame: "Zpět = menu   ·   M = zvuk   ·   F = celá obrazovka",
+  chooseHint: "← → vyber cestu   OK = potvrdit",
+  chooseRoute: "Rozcestí! Vyber cestu",
+  quitConfirm: "Stiskni Zpět ještě jednou pro ukončení hry",
+  turn: (name: string) => `Na tahu: ${name}`,
+  rolled: (name: string, n: number) => `${name}: padlo ${n}`,
+  detour: "Objížďka!",
+  detourHint: "fialové pole = objížďka",
+  skipped: (name: string) => `${name} vynechává kolo.`,
+  wins: (name: string) => `${name} vyhrává!`,
+  winSub: "Je první v bazénu!",
+  playAgain: "OK = hrát znovu",
+};

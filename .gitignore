@@ -1,0 +1,14 @@
+node_modules/
+dist/
+# Real family photos stay local unless you decide otherwise (privacy).
+# Placeholder avatars (placeholder_*.png) are still committed.
+public/assets/family/*
+!public/assets/family/placeholder_*
+!public/assets/family/.gitkeep
+
+# Reference photo of the commercial board game (someone else's copyrighted picture): keep local only
+Z_pohadky_do_pohadky.jpg
+
+# Private project notes (family/house details) - kept local
+CLAUDE.md
+docs/DESIGN.md

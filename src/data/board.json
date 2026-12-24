@@ -1,0 +1,333 @@
+{
+ "_comment": "Left=street, right=pool. No special effect tiles (again/back/skip) for now. Types: normal, detour (MANDATORY: landing exactly here sends the player to tile 'value', first tile of a side route), finish. Spur tiles ('spur': true) are walked to the end and back over the same tiles; 'inn' points towards the entrance (first spur tile: the main-route tile to rejoin). 'text' is Czech flavour text shown on landing.",
+ "tiles": [
+  {
+   "x": 150,
+   "y": 150,
+   "type": "normal"
+  },
+  {
+   "x": 150,
+   "y": 255,
+   "type": "normal"
+  },
+  {
+   "x": 150,
+   "y": 360,
+   "type": "normal",
+   "text": "Uklidil jsi boty do botníku."
+  },
+  {
+   "x": 150,
+   "y": 465,
+   "type": "normal"
+  },
+  {
+   "x": 150,
+   "y": 570,
+   "type": "detour",
+   "value": 21,
+   "text": "Musíš na WC! Objížďka."
+  },
+  {
+   "x": 190,
+   "y": 660,
+   "type": "normal"
+  },
+  {
+   "x": 320,
+   "y": 665,
+   "type": "detour",
+   "value": 28,
+   "text": "Prostři stůl! Obejdi stůl dokola."
+  },
+  {
+   "x": 418,
+   "y": 665,
+   "type": "detour",
+   "value": 23,
+   "text": "Mytí nádobí! Objížďka přes kuchyň."
+  },
+  {
+   "x": 516,
+   "y": 665,
+   "type": "normal",
+   "text": "Čekáš, až se uvolní místo u stolu."
+  },
+  {
+   "x": 614,
+   "y": 665,
+   "type": "normal",
+   "text": "Rozlil jsi džus a utíráš ho."
+  },
+  {
+   "x": 712,
+   "y": 665,
+   "type": "normal"
+  },
+  {
+   "x": 810,
+   "y": 665,
+   "type": "normal"
+  },
+  {
+   "x": 920,
+   "y": 650,
+   "type": "detour",
+   "value": 35,
+   "text": "Máma tě volá k pracovnímu stolu! Objížďka."
+  },
+  {
+   "x": 1020,
+   "y": 650,
+   "type": "normal",
+   "text": "Našel jsi ovladač od televize."
+  },
+  {
+   "x": 1120,
+   "y": 650,
+   "type": "detour",
+   "value": 39,
+   "text": "Sestra potřebuje pomoct u stolu! Objížďka."
+  },
+  {
+   "x": 1220,
+   "y": 650,
+   "type": "normal"
+  },
+  {
+   "x": 1320,
+   "y": 650,
+   "type": "normal",
+   "text": "Stojíš u gauče a koukáš na televizi."
+  },
+  {
+   "x": 1420,
+   "y": 650,
+   "type": "detour",
+   "value": 41,
+   "text": "Táta tě volá k stolu! Objížďka."
+  },
+  {
+   "x": 1515,
+   "y": 550,
+   "type": "normal",
+   "text": "Zalévaš zahradu a jsi celý mokrý."
+  },
+  {
+   "x": 1610,
+   "y": 545,
+   "type": "normal"
+  },
+  {
+   "x": 1715,
+   "y": 540,
+   "type": "finish",
+   "text": "Bazén! Vyhrál jsi!",
+   "next": []
+  },
+  {
+   "x": 140,
+   "y": 790,
+   "type": "normal",
+   "next": [
+    22
+   ],
+   "spur": true,
+   "inn": 5
+  },
+  {
+   "x": 140,
+   "y": 900,
+   "type": "normal",
+   "text": "Jsi na záchodě.",
+   "next": [],
+   "spur": true,
+   "inn": 21
+  },
+  {
+   "x": 420,
+   "y": 560,
+   "type": "normal",
+   "next": [
+    24
+   ],
+   "spur": true,
+   "inn": 8
+  },
+  {
+   "x": 420,
+   "y": 455,
+   "type": "normal",
+   "next": [
+    25
+   ],
+   "spur": true,
+   "inn": 23
+  },
+  {
+   "x": 420,
+   "y": 350,
+   "type": "normal",
+   "next": [
+    26
+   ],
+   "spur": true,
+   "inn": 24
+  },
+  {
+   "x": 420,
+   "y": 245,
+   "type": "normal",
+   "next": [
+    27
+   ],
+   "spur": true,
+   "inn": 25
+  },
+  {
+   "x": 420,
+   "y": 150,
+   "type": "normal",
+   "text": "Zasekl ses u lednice.",
+   "next": [],
+   "spur": true,
+   "inn": 26
+  },
+  {
+   "x": 330,
+   "y": 790,
+   "type": "normal",
+   "next": [
+    29
+   ]
+  },
+  {
+   "x": 345,
+   "y": 905,
+   "type": "normal",
+   "next": [
+    30
+   ]
+  },
+  {
+   "x": 450,
+   "y": 925,
+   "type": "normal",
+   "text": "Rozdáváš příbory.",
+   "next": [
+    31
+   ]
+  },
+  {
+   "x": 555,
+   "y": 925,
+   "type": "normal",
+   "next": [
+    32
+   ]
+  },
+  {
+   "x": 660,
+   "y": 925,
+   "type": "normal",
+   "next": [
+    33
+   ]
+  },
+  {
+   "x": 755,
+   "y": 885,
+   "type": "normal",
+   "text": "Rozbil jsi talíř!",
+   "next": [
+    34
+   ]
+  },
+  {
+   "x": 785,
+   "y": 785,
+   "type": "normal",
+   "next": [
+    11
+   ]
+  },
+  {
+   "x": 960,
+   "y": 540,
+   "type": "normal",
+   "next": [
+    36
+   ],
+   "spur": true,
+   "inn": 13
+  },
+  {
+   "x": 960,
+   "y": 435,
+   "type": "normal",
+   "next": [
+    37
+   ],
+   "spur": true,
+   "inn": 35
+  },
+  {
+   "x": 960,
+   "y": 330,
+   "type": "normal",
+   "next": [
+    38
+   ],
+   "spur": true,
+   "inn": 36
+  },
+  {
+   "x": 960,
+   "y": 225,
+   "type": "normal",
+   "text": "Máma píše e-mail. Ticho!",
+   "next": [],
+   "spur": true,
+   "inn": 37
+  },
+  {
+   "x": 1130,
+   "y": 770,
+   "type": "normal",
+   "next": [
+    40
+   ],
+   "spur": true,
+   "inn": 15
+  },
+  {
+   "x": 1110,
+   "y": 890,
+   "type": "normal",
+   "text": "Pomáháš s domácím úkolem.",
+   "next": [],
+   "spur": true,
+   "inn": 39
+  },
+  {
+   "x": 1400,
+   "y": 770,
+   "type": "normal",
+   "next": [
+    42
+   ],
+   "spur": true,
+   "inn": 18
+  },
+  {
+   "x": 1420,
+   "y": 890,
+   "type": "normal",
+   "text": "Táta ti vysvětluje, jak se to dělá.",
+   "next": [],
+   "spur": true,
+   "inn": 41
+  }
+ ]
+}
