@@ -1,8 +1,8 @@
 [
-  { "id": "tata", "name": "Táta", "portrait": null, "color": "#3498db" },
-  { "id": "mama", "name": "Máma", "portrait": null, "color": "#e74c3c" },
-  { "id": "oskar", "name": "Oskar", "portrait": null, "color": "#2ecc71" },
-  { "id": "viktor", "name": "Viktor", "portrait": null, "color": "#f1c40f" },
-  { "id": "robin", "name": "Robin", "portrait": null, "color": "#9b59b6" },
-  { "id": "darinka", "name": "Darinka", "portrait": null, "color": "#fd79a8" }
+  { "id": "tata", "name": "Táta", "portrait": "tata.png", "color": "#3498db" },
+  { "id": "mama", "name": "Máma", "portrait": "mama.png", "color": "#e74c3c" },
+  { "id": "oskar", "name": "Oskar", "portrait": "oskar.png", "color": "#2ecc71" },
+  { "id": "viktor", "name": "Viktor", "portrait": "viktor.png", "color": "#f1c40f" },
+  { "id": "robin", "name": "Robin", "portrait": "robin.png", "color": "#9b59b6" },
+  { "id": "darinka", "name": "Darinka", "portrait": "darinka.png", "color": "#fd79a8" }
 ]

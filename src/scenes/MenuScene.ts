@@ -3,7 +3,7 @@ import family from "../data/family.json";
 import { S } from "../data/strings.cs";
 import { onAction } from "../input/Controls";
 import { Sfx } from "../audio/Sfx";
-import { addText, hexColor, shade } from "../ui/theme";
+import { addText, hexColor, isTouch, shade } from "../ui/theme";
 
 const COLS = 4;
 const CARD_W = 380;
@@ -73,8 +73,21 @@ export class MenuScene extends Phaser.Scene {
 
     this.startText = addText(this, 960, 890, S.start, { fontSize: "70px", color: "#ffffff", fontStyle: "bold" }).setOrigin(0.5);
     this.warn = addText(this, 960, 975, "", { fontSize: "42px", color: "#ff8a80" }).setOrigin(0.5);
-    addText(this, 960, 1035, S.hintMenu, { fontSize: "34px", color: "#9fb3c4" }).setOrigin(0.5);
+    addText(this, 960, 1035, isTouch ? S.hintMenuTouch : S.hintMenu, { fontSize: "34px", color: "#9fb3c4" }).setOrigin(0.5);
     this.refresh();
+
+    // mouse / touch: tap a card to toggle it, tap the big button to start
+    family.forEach((_, i) => {
+      const { x, y } = this.cardPos(i);
+      this.add.zone(x, y, CARD_W, CARD_H).setInteractive().on("pointerdown", () => {
+        this.cursor = i;
+        this.handle("ok");
+      });
+    });
+    this.add.zone(960, 890, 540, 112).setInteractive().on("pointerdown", () => {
+      this.cursor = START_INDEX;
+      this.handle("ok");
+    });
 
     onAction(this, (a) => this.handle(a));
   }

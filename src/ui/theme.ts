@@ -11,6 +11,11 @@ export const COLORS = {
   wall: 0x4a3b2c,
 };
 
+/** True on phones/tablets (touch as the main input). `?touch` in the URL forces it for testing. */
+export const isTouch: boolean =
+  typeof window !== "undefined" &&
+  (window.location.search.includes("touch") || (window.matchMedia?.("(pointer: coarse)").matches ?? false));
+
 /** Text with the shared font. All scene text should go through this. */
 export function addText(
   scene: Phaser.Scene,

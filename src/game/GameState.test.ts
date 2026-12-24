@@ -30,6 +30,33 @@ describe("GameState", () => {
     expect(g.applyRoll(1).final).toBe(3);
   });
 
+  it("an onlyFromSpur detour triggers only when arriving from a spur", () => {
+    const tiles = mk([
+      { type: "normal" }, // 0
+      { type: "detour", value: 3 }, // 1: enter the spur
+      { type: "detour", value: 3, onlyFromSpur: true }, // 2: after the spur
+      { type: "normal", next: [4], spur: true, inn: 2 }, // 3
+      { type: "normal", next: [], spur: true, inn: 3 }, // 4
+      { type: "normal" },
+    ]);
+    tiles[2].next = [5];
+    const a = new GameState(tiles, players(1));
+    expect(a.applyRoll(2).final).toBe(2); // walked past tile 1, straight onto tile 2: normal
+    const b = new GameState(tiles, players(1));
+    expect(b.applyRoll(1).final).toBe(3); // landed on 1 -> spur start
+    expect(b.applyRoll(3).final).toBe(3); // 3 -> 4 -> 3 -> 2 (arrives from the spur) -> detour again
+  });
+
+  it("jump + wait teleports the player and makes them miss the next turn", () => {
+    const tiles = mk([{ type: "normal" }, { type: "jump", value: 4, wait: true }, { type: "normal" }, { type: "normal" }, { type: "normal", next: [2] }, { type: "finish" }]);
+    const g = new GameState(tiles, players(2));
+    const r = g.applyRoll(1);
+    expect(r.final).toBe(4);
+    expect(r.skipped).toBe(true);
+    expect(g.nextTurn()).toEqual([]); // P1 plays
+    expect(g.nextTurn()).toEqual([0]); // P0 is skipped once, P1 plays again
+  });
+
   it("grants an extra turn on an again tile", () => {
     const tiles = mk([{ type: "normal" }, { type: "again" }, { type: "finish" }]);
     const g = new GameState(tiles, players(2));

@@ -159,8 +159,8 @@ export function buildBoardTexture(scene: Phaser.Scene) {
   woodFloor(g, 1059, 100, 441, 380, 0xc9a06f, 31); // TV area
   g.fillStyle(0xb9c4b3, 1).fillRect(836, 100, 223, 380); // Mum's office carpet
   for (let i = 0; i < 160; i++) g.fillStyle(0xa8b4a2, 0.6).fillRect(836 + r() * 223, 100 + r() * 380, 3, 3);
-  checker(g, 40, 100, 235, 611, 60, 0xd6ccb4, 0xc6bba2); // hall
-  checker(g, 40, 711, 235, 289, 44, 0xe6f0f5, 0xc4d9e4); // WC
+  checker(g, 40, 100, 235, 545, 60, 0xd6ccb4, 0xc6bba2); // hall
+  checker(g, 40, 645, 235, 355, 44, 0xe6f0f5, 0xc4d9e4); // WC
   // stairs: two flights side by side - left goes UP, right goes DOWN to the basement
   const flight = (fx: number, up: boolean) => {
     g.fillStyle(up ? 0xcbbd9d : 0x9b8f78, 1).fillRect(fx, 100, 110, 324);
@@ -171,8 +171,7 @@ export function buildBoardTexture(scene: Phaser.Scene) {
     }
     // direction arrow
     g.fillStyle(0xffffff, 0.85);
-    if (up) g.fillTriangle(fx + 55, 340, fx + 30, 375, fx + 80, 375);
-    else g.fillTriangle(fx + 55, 375, fx + 30, 340, fx + 80, 340);
+    g.fillTriangle(fx + 55, 340, fx + 30, 375, fx + 80, 375); // both flights point away from the entrance
     g.fillStyle(0x6b4a2c, 1).fillRect(fx, 424, 110, 8); // railing
   };
   flight(616, true);
@@ -181,10 +180,10 @@ export function buildBoardTexture(scene: Phaser.Scene) {
   g.fillStyle(0x6b4a2c, 1).fillRect(616, 100, 6, 324);
 
   // rugs
-  g.fillStyle(0xa8503f, 0.55).fillRoundedRect(98, 130, 104, 540, 12);
-  g.lineStyle(3, 0xf1dfc0, 0.6).strokeRoundedRect(106, 138, 88, 524, 10);
-  g.fillStyle(0x5f86a0, 0.45).fillRoundedRect(1085, 470, 390, 210, 24);
-  g.lineStyle(4, 0xeaf2f7, 0.5).strokeRoundedRect(1095, 480, 370, 190, 18);
+  g.fillStyle(0xa8503f, 0.55).fillRoundedRect(98, 130, 104, 440, 12);
+  g.lineStyle(3, 0xf1dfc0, 0.6).strokeRoundedRect(106, 138, 88, 424, 10);
+  g.fillStyle(0x5f86a0, 0.45).fillRoundedRect(1085, 215, 340, 215, 24);
+  g.lineStyle(4, 0xeaf2f7, 0.5).strokeRoundedRect(1095, 225, 320, 195, 18);
 
   // kitchen
   g.fillStyle(0x000000, 0.2).fillRect(282, 108, 330, 50);
@@ -225,18 +224,20 @@ export function buildBoardTexture(scene: Phaser.Scene) {
   g.fillStyle(0x000000, 0.3).fillRoundedRect(1214, 106, 205, 14, 4);
   g.fillStyle(0x15151a, 1).fillRoundedRect(1210, 102, 205, 14, 4);
   g.fillStyle(0x4e6a8a, 1).fillRect(1216, 105, 193, 5);
-  // sofa 1: faces the TV (north), its back is towards the south
-  g.fillStyle(0x000000, 0.25).fillRoundedRect(1145, 522, 306, 98, 22);
-  g.fillStyle(0x6f4d82, 1).fillRoundedRect(1139, 515, 306, 98, 22);
-  g.fillStyle(0x8e6b9e, 1).fillRoundedRect(1150, 522, 284, 58, 14);
-  [1156, 1244, 1332].forEach((cx) => g.fillStyle(0xa58ab4, 1).fillRoundedRect(cx, 526, 82, 50, 12));
-  g.fillStyle(0x5f4272, 1).fillRoundedRect(1139, 515, 22, 90, 10).fillRoundedRect(1423, 515, 22, 90, 10);
-  g.fillStyle(0x5f4272, 1).fillRoundedRect(1150, 582, 284, 28, 12);
-  // sofa 2: against the right wall, back turned towards the garden, facing west
-  g.fillStyle(0x000000, 0.25).fillRoundedRect(1412, 346, 62, 112, 16);
-  g.fillStyle(0x5a6f8a, 1).fillRoundedRect(1408, 339, 62, 112, 16);
-  g.fillStyle(0x7d93b0, 1).fillRoundedRect(1412, 349, 40, 92, 12);
-  g.fillStyle(0x47596f, 1).fillRoundedRect(1450, 339, 20, 112, 10);
+  // sofa 1 (purple, the big one): faces the TV (north), its back is towards the south
+  const sx = 1137, sy = 250;
+  g.fillStyle(0x000000, 0.25).fillRoundedRect(sx + 6, sy + 7, 250, 88, 20);
+  g.fillStyle(0x6f4d82, 1).fillRoundedRect(sx, sy, 250, 88, 20);
+  g.fillStyle(0x8e6b9e, 1).fillRoundedRect(sx + 10, sy + 7, 230, 52, 13);
+  [15, 91, 167].forEach((dx) => g.fillStyle(0xa58ab4, 1).fillRoundedRect(sx + dx, sy + 11, 68, 44, 11));
+  g.fillStyle(0x5f4272, 1).fillRoundedRect(sx, sy, 20, 80, 9).fillRoundedRect(sx + 230, sy, 20, 80, 9);
+  g.fillStyle(0x5f4272, 1).fillRoundedRect(sx + 10, sy + 61, 230, 25, 11);
+  // sofa 2 (blue, smaller): against the right wall, back turned towards the garden, facing west
+  const bx = 1408, by = 190, bw = 80, bh = 156;
+  g.fillStyle(0x000000, 0.25).fillRoundedRect(bx + 6, by + 7, bw, bh, 16);
+  g.fillStyle(0x5a6f8a, 1).fillRoundedRect(bx, by, bw, bh, 16);
+  g.fillStyle(0x7d93b0, 1).fillRoundedRect(bx + 4, by + 11, bw - 26, bh - 22, 12);
+  g.fillStyle(0x47596f, 1).fillRoundedRect(bx + bw - 20, by, 20, bh, 10);
   // plants
   [[1470, 140], [865, 455]].forEach(([cx, cy]) => {
     g.fillStyle(0x000000, 0.2).fillCircle(cx + 3, cy + 4, 22);
@@ -264,10 +265,10 @@ export function buildBoardTexture(scene: Phaser.Scene) {
   const wall = COLORS.wall;
   g.lineStyle(10, wall, 1);
   g.strokeRect(hx, hy, hw, hh);
-  g.lineBetween(275, 100, 275, 590);
-  g.lineBetween(275, 720, 275, 1000);
-  g.lineBetween(40, 711, 90, 711);
-  g.lineBetween(220, 711, 275, 711);
+  g.lineBetween(275, 100, 275, 490);
+  g.lineBetween(275, 625, 275, 1000);
+  g.lineBetween(40, 645, 90, 645);
+  g.lineBetween(220, 645, 275, 645);
   g.lineBetween(836, 690, 836, 1000);
   g.lineBetween(1059, 100, 1059, 480);
   // overwrite outer wall where the garden door is
@@ -281,10 +282,10 @@ export function buildBoardTexture(scene: Phaser.Scene) {
   g.fillStyle(0xb5651d, 1).fillRoundedRect(46, 215, 60, 26, 6); // door mat
   // interior doors (swing arcs)
   g.lineStyle(3, 0x8a6a45, 0.8);
-  g.beginPath().arc(275, 720, 70, Math.PI * 1.5, Math.PI * 2, false).strokePath();
-  g.lineBetween(275, 720, 275, 650);
-  g.beginPath().arc(90, 711, 70, 0, Math.PI * 0.5, false).strokePath();
-  g.lineBetween(90, 711, 160, 711);
+  g.beginPath().arc(275, 625, 70, Math.PI * 1.5, Math.PI * 2, false).strokePath();
+  g.lineBetween(275, 625, 275, 555);
+  g.beginPath().arc(90, 645, 70, 0, Math.PI * 0.5, false).strokePath();
+  g.lineBetween(90, 645, 160, 645);
   // windows
   const win = (x: number, y: number, w: number, h: number) => {
     g.fillStyle(0xbfe6ff, 1).fillRect(x, y, w, h);
@@ -296,7 +297,6 @@ export function buildBoardTexture(scene: Phaser.Scene) {
   win(880, 94, 110, 14);
   win(400, 992, 150, 14);
   win(1160, 992, 160, 14);
-  win(34, 330, 14, 150);
   win(34, 800, 14, 120);
 
   g.generateTexture(BOARD_ART_KEY, 1920, 1080);

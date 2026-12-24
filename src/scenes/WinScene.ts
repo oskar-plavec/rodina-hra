@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import { S } from "../data/strings.cs";
 import { onAction } from "../input/Controls";
-import { addText, hexColor, shade } from "../ui/theme";
+import { addText, hexColor, isTouch, shade } from "../ui/theme";
 
 export class WinScene extends Phaser.Scene {
   constructor() {
@@ -43,7 +43,7 @@ export class WinScene extends Phaser.Scene {
       .setShadow(0, 8, "#000000", 12, true, true);
     this.tweens.add({ targets: title, scale: { from: 0.8, to: 1 }, duration: 600, ease: "Back.easeOut" });
     addText(this, 960, 770, S.winSub, { fontSize: "56px", color: "#ffffff" }).setOrigin(0.5);
-    const again = addText(this, 960, 930, S.playAgain, { fontSize: "56px", color: "#9fe8d3", fontStyle: "bold" }).setOrigin(0.5);
+    const again = addText(this, 960, 930, isTouch ? S.playAgainTouch : S.playAgain, { fontSize: "56px", color: "#9fe8d3", fontStyle: "bold" }).setOrigin(0.5);
     this.tweens.add({ targets: again, alpha: 0.4, duration: 800, yoyo: true, repeat: -1 });
 
     onAction(this, (a) => {

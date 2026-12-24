@@ -9,6 +9,8 @@ export interface Tile {
   type: TileType;
   value?: number; // back: steps, jump/detour: target tile index
   text?: string; // Czech flavour text
+  onlyFromSpur?: boolean; // detour that only triggers when the player arrives straight from a spur (otherwise a normal tile)
+  wait?: boolean; // landing here also makes the player miss their next turn (e.g. jump + wait = teleport and watch TV)
   next?: number[]; // successors; default [index + 1]; empty/absent on the last tile
   // Out-and-back spur (dead-end side route walked there and back over the SAME tiles):
   spur?: boolean; // tile belongs to a spur
@@ -45,6 +47,7 @@ export class GameState {
   current = 0;
   winner: number | null = null;
   private remaining = 0;
+  private lastFrom = -1; // tile the last step started from
 
   constructor(
     public readonly tiles: Tile[],
@@ -64,6 +67,7 @@ export class GameState {
   /** Start moving the current player `roll` tiles. Then call step() until it returns "done". */
   beginMove(roll: number) {
     this.remaining = roll;
+    this.lastFrom = -1;
   }
 
   /** Advance one tile, or report that the player must choose at a fork. */
@@ -97,6 +101,7 @@ export class GameState {
   private moveTo(tile: number): StepResult {
     const p = this.currentPlayer;
     const from = p.position;
+    this.lastFrom = from;
     if (!this.tiles[from].spur) p.history.push(from);
     p.position = tile;
     if (!this.tiles[tile].spur) p.returning = false; // left the spur
@@ -121,6 +126,7 @@ export class GameState {
       }
       case "jump":
       case "detour": // mandatory detour: landing here forces the player onto the side route (value = its first tile)
+        if (tile.type === "detour" && tile.onlyFromSpur && !this.tiles[this.lastFrom]?.spur) break; // arrived from the main route: normal tile
         p.position = Math.min(Math.max(0, tile.value ?? landed), this.tiles.length - 1);
         p.history.push(landed);
         p.returning = false;
@@ -132,6 +138,10 @@ export class GameState {
       case "again":
         extraTurn = true;
         break;
+    }
+    if (tile.wait) {
+      skipped = true;
+      p.skipNext = true;
     }
 
     const won = this.tiles[p.position].type === "finish";

@@ -5,7 +5,7 @@ import { S } from "../data/strings.cs";
 import { GameState, Player, Tile, rollDie } from "../game/GameState";
 import { Action, onAction } from "../input/Controls";
 import { Sfx } from "../audio/Sfx";
-import { addText, hexColor, shade } from "../ui/theme";
+import { addText, hexColor, isTouch, shade } from "../ui/theme";
 import { BOARD_ART_KEY, addPoolShimmer } from "../ui/HouseArt";
 
 const TILE_R = 44;
@@ -76,7 +76,10 @@ export class GameScene extends Phaser.Scene {
     this.updateTurn(true);
 
     onAction(this, (a) => this.handle(a));
-    this.input.on("pointerdown", () => this.handle("ok"));
+    this.input.on("pointerdown", (_p: Phaser.Input.Pointer, over: unknown[]) => {
+      if (over.length === 0) this.handle("ok"); // a tap anywhere (except on a button) rolls the die
+    });
+    if (isTouch) this.buildTouchButtons();
   }
 
   // ------------------------------------------------------------------ art
@@ -85,7 +88,7 @@ export class GameScene extends Phaser.Scene {
     const label = (x: number, y: number, t: string, size = 24, angle = 0, color = "#4a3b2c") =>
       addText(this, x, y, t, { fontSize: `${size}px`, color, fontStyle: "bold" }).setOrigin(0.5).setAlpha(0.55).setAngle(angle);
     label(68, 400, "PŘEDSÍŇ", 24, -90);
-    label(225, 745, "WC", 24);
+    label(225, 690, "WC", 24);
     label(540, 205, "KUCHYŇ");
     label(671, 262, "NAHORU", 22, -90, "#ffffff").setAlpha(0.9);
     label(781, 262, "DOLŮ (SKLEP)", 20, -90, "#ffffff").setAlpha(0.9);
@@ -94,8 +97,8 @@ export class GameScene extends Phaser.Scene {
     label(1055, 975, "Dáda stůl", 20, 0, "#ffffff").setAlpha(0.9);
     label(1440, 975, "Táta stůl", 20, 0, "#ffffff").setAlpha(0.9);
     label(1310, 138, "TV na zdi", 20, 0, "#4a3b2c").setAlpha(0.8);
-    label(1290, 566, "GAUČ", 22, 0, "#ffffff").setAlpha(0.9);
-    label(1432, 395, "GAUČ", 18, -90, "#ffffff").setAlpha(0.9);
+    label(1180, 395, "GAUČ", 22, 0, "#ffffff").setAlpha(0.9);
+    label(1434, 268, "GAUČ", 18, -90, "#ffffff").setAlpha(0.9);
     label(535, 790, "STŮL", 26, 0, "#ffffff").setAlpha(0.7);
     label(1715, 345, "BAZÉN", 34, 0, "#0b5b7a").setAlpha(0.9);
     label(1715, 150, "ZAHRADA", 30, 0, "#e8f5e9").setAlpha(0.8);
@@ -119,7 +122,7 @@ export class GameScene extends Phaser.Scene {
     // dashed purple link from each detour trigger to where it sends you
     g.lineStyle(8, 0x7e57c2, 0.95);
     tiles.forEach((t) => {
-      if ((t.type === "detour" || t.type === "jump") && t.value !== undefined) {
+      if ((t.type === "detour" || t.type === "jump") && !t.onlyFromSpur && t.value !== undefined) {
         dashedLine(g, t.x, t.y, tiles[t.value].x, tiles[t.value].y);
       }
     });
@@ -127,13 +130,29 @@ export class GameScene extends Phaser.Scene {
     // stepping stones
     tiles.forEach((t, i) => {
       const base =
-        t.type === "detour" ? 0x9d6bff : t.type === "finish" ? 0x4cc9f0 : i === 0 ? 0x66d36e : t.spur ? 0xffd8a1 : 0xf7e8aa;
+        t.type === "detour" && !t.onlyFromSpur ? 0x9d6bff
+        : t.type === "finish" ? 0x4cc9f0
+        : t.type === "skip" ? 0xff8a65
+        : t.type === "jump" ? 0x4dd0e1
+        : i === 0 ? 0x66d36e
+        : t.spur ? 0xffd8a1
+        : 0xf7e8aa;
       const r = t.type === "finish" ? TILE_R + 10 : TILE_R;
       g.fillStyle(0x000000, 0.3).fillCircle(t.x + 3, t.y + 6, r);
       g.fillStyle(shade(base, -0.45), 1).fillCircle(t.x, t.y, r);
       g.fillStyle(base, 1).fillCircle(t.x, t.y, r - 5);
       g.fillStyle(0xffffff, 0.35).fillEllipse(t.x - r * 0.2, t.y - r * 0.35, r * 1.1, r * 0.6);
-      if (t.type === "detour" && t.value !== undefined) {
+      if (t.type === "skip") {
+        // pause symbol: you wait one turn
+        g.fillStyle(0xffffff, 1).fillRoundedRect(t.x - 16, t.y - 18, 12, 36, 3).fillRoundedRect(t.x + 4, t.y - 18, 12, 36, 3);
+      }
+      if (t.type === "jump") {
+        // little TV: you get teleported to the couch
+        g.fillStyle(0x263238, 1).fillRoundedRect(t.x - 22, t.y - 16, 44, 30, 5);
+        g.fillStyle(0x80deea, 1).fillRect(t.x - 17, t.y - 11, 34, 20);
+        g.fillStyle(0x263238, 1).fillRect(t.x - 10, t.y + 15, 20, 4);
+      }
+      if (t.type === "detour" && !t.onlyFromSpur && t.value !== undefined) {
         // white arrow pointing to where the detour leads
         const target = tiles[t.value];
         const ang = Math.atan2(target.y - t.y, target.x - t.x);
@@ -225,7 +244,30 @@ export class GameScene extends Phaser.Scene {
     this.message = addText(this, 40, 1044, "", { fontSize: "40px", color: "#ffe9a8", fontStyle: "bold", wordWrap: { width: 1250 } })
       .setOrigin(0, 0.5)
       .setDepth(32);
-    this.hint = addText(this, 1880, 1044, S.rollHint, { fontSize: "34px", color: "#b8c7d4" }).setOrigin(1, 0.5).setDepth(32);
+    this.hint = addText(this, 1880, 1044, isTouch ? S.rollHintTouch : S.rollHint, { fontSize: "34px", color: "#b8c7d4" }).setOrigin(1, 0.5).setDepth(32);
+  }
+
+  /** On-screen buttons for phones (no Esc / F keys there). */
+  private buildTouchButtons() {
+    const button = (x: number, w: number, draw: (g: Phaser.GameObjects.Graphics) => void, onTap: () => void) => {
+      const g = this.add.graphics().setDepth(40);
+      g.fillStyle(0x1f3347, 1).fillRoundedRect(x - w / 2, 12, w, 64, 16);
+      g.lineStyle(3, 0x9fb3c4, 1).strokeRoundedRect(x - w / 2, 12, w, 64, 16);
+      draw(g);
+      this.add.zone(x, 44, w, 64).setInteractive().setDepth(41).on("pointerdown", onTap);
+    };
+    // fullscreen
+    button(1650, 90, (g) => {
+      g.lineStyle(5, 0xffffff, 1);
+      const c = 1650, m = 44, d = 16;
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy]) => {
+        g.lineBetween(c + sx * d, m + sy * d, c + sx * d, m + sy * (d - 12));
+        g.lineBetween(c + sx * d, m + sy * d, c + sx * (d - 12), m + sy * d);
+      });
+    }, () => this.scale.toggleFullscreen());
+    // back to menu (needs a second tap to confirm)
+    button(1790, 170, () => undefined, () => this.handle("back"));
+    addText(this, 1790, 44, S.menuBtn, { fontSize: "34px", color: "#ffffff", fontStyle: "bold" }).setOrigin(0.5).setDepth(41);
   }
 
   private refreshChips() {
@@ -244,7 +286,11 @@ export class GameScene extends Phaser.Scene {
       this.chipGfx.fillStyle(col, 1).fillCircle(x + 22, 44, 20);
       this.chipGfx.lineStyle(3, 0xffffff, 1).strokeCircle(x + 22, 44, 20);
       this.chipTexts[i].setAlpha(active ? 1 : 0.65);
-      this.chipTexts[i].setText(p.skipNext ? `${p.name} (vynechá)` : p.name);
+      if (p.skipNext) {
+        // pause bars on the colour dot: this player misses their next turn
+        this.chipGfx.fillStyle(0xffffff, 1).fillRect(x + 14, 35, 6, 18).fillRect(x + 25, 35, 6, 18);
+      }
+      this.chipTexts[i].setText(p.name);
     });
   }
 
@@ -298,7 +344,7 @@ export class GameScene extends Phaser.Scene {
     const p = this.state.currentPlayer;
     this.refreshChips();
     this.setActivePawn(this.state.current);
-    this.hint.setText(S.rollHint);
+    this.hint.setText(isTouch ? S.rollHintTouch : S.rollHint);
     if (initial) this.say(`${S.turn(p.name)}   ·   ${S.detourHint}`);
   }
 
@@ -310,7 +356,7 @@ export class GameScene extends Phaser.Scene {
         this.scene.start("Menu");
       } else {
         this.quitArmed = true;
-        this.say(S.quitConfirm);
+        this.say(isTouch ? S.quitConfirmTouch : S.quitConfirm);
         this.time.delayedCall(3000, () => {
           this.quitArmed = false;
         });
@@ -324,6 +370,12 @@ export class GameScene extends Phaser.Scene {
   private tween(target: object, x: number, y: number, duration: number) {
     return new Promise<void>((res) =>
       this.tweens.add({ targets: target, x, y, duration, ease: "Sine.easeInOut", onComplete: () => res() }),
+    );
+  }
+
+  private tween2(target: object, props: Record<string, number>, duration: number) {
+    return new Promise<void>((res) =>
+      this.tweens.add({ targets: target, ...props, duration, ease: "Sine.easeInOut", onComplete: () => res() }),
     );
   }
 
@@ -365,14 +417,24 @@ export class GameScene extends Phaser.Scene {
 
     const result = this.state.resolve();
     Sfx.land();
-    if (result.tile.text) {
+    const untriggered = result.tile.type === "detour" && result.final === result.landed; // conditional detour that did not fire
+    if (result.tile.text && !untriggered) {
       this.say(`${player.name}: ${result.tile.text}`);
       await this.delay(result.tile.type === "detour" ? 1300 : 1100);
     }
     if (result.final !== result.landed) {
-      if (result.tile.type === "detour") Sfx.detour();
+      if (result.tile.type === "detour" || result.tile.type === "jump") Sfx.detour();
       const pos = this.pawnPos(result.final, idx);
-      await this.tween(this.pawns[idx].outer, pos.x, pos.y, 750);
+      const pawn = this.pawns[idx].outer;
+      if (result.tile.type === "jump") {
+        // teleport: shrink, reappear on the target tile
+        const full = pawn.scaleX;
+        await this.tween2(pawn, { scale: 0.05 }, 280);
+        pawn.setPosition(pos.x, pos.y);
+        await this.tween2(pawn, { scale: full }, 320);
+      } else {
+        await this.tween(pawn, pos.x, pos.y, 750);
+      }
     }
 
     if (result.won) {
